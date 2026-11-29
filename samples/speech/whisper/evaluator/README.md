@@ -2,40 +2,23 @@
 
 [简体中文](./README_cn.md) | English
 
-This directory provides benchmark instructions and validation references for the Whisper sample.
+## Whisper Tiny toolchain validation
 
-## Supported Models
+The conversion host ran the quantized encoder ONNX with `HB_ONNXRuntime` and used the floating-point encoder as the reference. Calibration used 45 speech feature examples. [Toolchain validation report](https://github.com/Lwen1243/RDK_x5_asr_docker/blob/649dcca75e9fbeb33b32709d3d0a1635d2c219f9/README.md#本机验证)
 
-| Model | Params (M) | Task |
+| Check | Evaluation inputs | Result |
 | --- | --- | --- |
-| Whisper Tiny | 39 | ASR |
+| Encoder hidden-state cosine similarity | 5 held-out examples | Mean **0.9960**, range 0.9946–0.9972 |
+| Transcript agreement with the floating-point encoder | 3 separate synthetic English clips, with the same CPU decoder for both encoders | **3/3** transcripts matched |
 
-## Test Environment
-
-- Platform: `RDK X5`
-- Runtime backend: `hbm_runtime` for the encoder and ONNX Runtime CPU for the ONNX decoder.
-- Model Format: `.bin`
-- CPU: 8xA55@1.8GHz, all cores in Performance mode
-- BPU: 1xBayes-e@1GHz, equivalent to 10 TOPS INT8 compute power
-
-## Metrics Description
-
-- **WER**: Word Error Rate, the standard metric for ASR evaluation.
-- **Latency**: End-to-end inference latency for a single audio input.
-- **RTF**: Real-Time Factor, the ratio of inference time to audio duration.
-
-## Benchmark Results
-
-| Model | WER (%) | Latency (ms) | RTF |
-| --- | --- | --- | --- |
-| Whisper Tiny | TBD | TBD | TBD |
+Dataset word error rate (WER), end-to-end latency and real-time factor (RTF) for Whisper Tiny on physical RDK X5 hardware have yet to be measured.
 
 ## Run the evaluation
 
-With the deployment files in `model/`, run the evaluator from this directory on the board.
+Prepare the Whisper Tiny encoder `.bin` for `hbm_runtime`, the decoder `.onnx` for ONNX Runtime CPU, and the matching vocabulary and Mel filters. Then run the evaluator from this directory on RDK X5. [Model files](../model/README.md)
 
 ```bash
 python3 eval.py
 ```
 
-By default it compares `../test_data/test_audio.wav` with `../test_data/reference.json`. Use `--audio-dir` and `--ground-truth` for your own dataset. Use `--json-save-path` to select the output file for the transcripts and mean utterance WER.
+By default it compares `../test_data/test_audio.wav` against its reference text and writes the transcripts and mean utterance WER to `whisper_asr_results.json`. For a flat directory of recordings, pass `--audio-dir` and a `--ground-truth` JSON mapping filenames to reference text. Use `--json-save-path` to choose the output file. [Example reference JSON](../test_data/reference.json)

@@ -57,15 +57,15 @@ def load_ground_truth(json_path: str) -> dict[str, str]:
     return references
 
 
-def compute_wer(reference: str, hypothesis: str) -> float:
-    """Compute Word Error Rate (WER) between reference and hypothesis.
+def count_word_errors(reference: str, hypothesis: str) -> int:
+    """Count word insertions, deletions and substitutions.
 
     Args:
         reference: Ground truth text string.
         hypothesis: Predicted text string.
 
     Returns:
-        WER as a float (0.0 = perfect match).
+        Minimum number of word edits needed to match the two transcripts.
     """
     ref_words = reference.strip().split()
     hyp_words = hypothesis.strip().split()
@@ -85,9 +85,24 @@ def compute_wer(reference: str, hypothesis: str) -> float:
                 distances[i][j] = min(distances[i - 1][j], distances[i][j - 1],
                                       distances[i - 1][j - 1]) + 1
 
-    if not ref_words:
-        return 0.0 if not hyp_words else 1.0
-    return distances[len(ref_words)][len(hyp_words)] / len(ref_words)
+    return distances[len(ref_words)][len(hyp_words)]
+
+
+def compute_wer(reference: str, hypothesis: str) -> float:
+    """Compute the word error rate for one utterance.
+
+    Args:
+        reference: Ground truth text string.
+        hypothesis: Predicted text string.
+
+    Returns:
+        Word edits per reference word. An empty reference scores one if the
+        hypothesis has words, otherwise zero.
+    """
+    words = len(reference.split())
+    if not words:
+        return float(bool(hypothesis.split()))
+    return count_word_errors(reference, hypothesis) / words
 
 
 def main() -> None:
@@ -120,7 +135,7 @@ def main() -> None:
     parser.add_argument("--language",
                         type=str,
                         default="en",
-                        help="Language code (e.g., en, zh).")
+                        help="Language label. Base 960h recognizes English.")
     parser.add_argument("--blank-id",
                         type=int,
                         default=0,

@@ -36,7 +36,7 @@
 - 🚀 **快速把 BPU 用起来**：提供开箱即用的推理 Pipeline，帮助用户在最短时间内完成 BPU 推理验证及性能评估。
 - 🧩 **完整端到端示例**：覆盖从算法导出、定点量化转换到板端高效运行（`.bin` / `.hbm`）的全过程。包含模型加载、前处理、BPU 推理执行、后处理与结果可视化。
 - 📐 **规范化设计与接口文档**：提供统一的目录结构与示例代码规范，支持 Python（`hbm_runtime`）与 C/C++ 接口，便于快速理解和二次开发，降低集成与维护成本。
-- 🌐 **全场景覆盖**：涵盖分类、检测、分割、姿态估计、OCR 以及多模态模型。
+- 🌐 **全场景覆盖**包括分类、检测、分割、姿态估计、OCR、语音识别和多模态模型。
 
 ### 硬件与系统支持
 
@@ -109,6 +109,7 @@ rdk_model_zoo/
 |-- docs/                  # 项目规范与参考文档
 |   `-- tros/              # TROS 集成指南与示例
 |-- datasets/              # 数据集与下载脚本
+|   `-- librispeech/       # 英语语音识别测试集下载与校验说明
 |-- skills/                # RDK Model Zoo 技能（预留）
 |-- utils/                 # 公共 C++ / Python 工具
 ```
@@ -122,8 +123,8 @@ rdk_model_zoo/
    - 确保目标板卡系统版本满足 `RDK OS >= 3.5.0`。
 2. **连接硬件**
    - 确保 RDK 板卡上电并可通过 SSH 或 VSCode Remote SSH 访问。
-3. **先阅读对应 README**
-   - 进入目标目录后先阅读 `README.md` / `README_cn.md`，再执行命令。
+3. **选择模型示例**
+   - 从模型列表进入目标示例，按对应的使用说明运行。[模型列表](#模型列表)
 4. **运行 Ultralytics YOLO11x 检测 sample**
 
 ```bash
@@ -185,15 +186,12 @@ python3 main.py \
 | 图文多模态匹配 | CLIP | `samples/vision/clip` | RDK X5 | [详情](./samples/vision/clip) |
 | 开放词表目标检测 | YOLOWorld | `samples/vision/yoloworld` | RDK X5 | [详情](./samples/vision/yoloworld) |
 | 足式机器人运动控制 | HIMLoco（Unitree Go2） | `samples/robotics/himloco` | RDK X5 | [详情](./samples/robotics/himloco) |
+| 英语语音识别 | Wav2Vec2 Base 960h | `samples/speech/wav2vec2` | RDK X5 | [使用说明](./samples/speech/wav2vec2/README_cn.md) |
+| 多语言语音识别 | Whisper Tiny | `samples/speech/whisper` | RDK X5 | [使用说明](./samples/speech/whisper/README_cn.md) |
 
 ## 语音识别示例
 
-以下示例使用本地编译的 RDK X5 模型。
-
-| 模型 | 任务 | 示例 |
-| --- | --- | --- |
-| Whisper Tiny | 多语言语音转录 | [使用说明](./samples/speech/whisper/README_cn.md) |
-| Wav2Vec2 Base 960h | 英语语音转录 | [使用说明](./samples/speech/wav2vec2/README_cn.md) |
+LibriSpeech `test-clean` 的 2,620 条录音中，有 **802 条**能完整放入本地编译的 Wav2Vec2 Base 960h 模型的 4.096 秒输入窗口。RDK X5 在这 802 条上的**词错误率（WER）为 5.49%**，单条端到端耗时中位数为 **8.09 秒**，实时因子（RTF）为 **2.69**。[实板评测方法与逐条结果](./samples/speech/wav2vec2/evaluator/README_cn.md)
 
 ## 文档说明与学习资源
 
@@ -233,7 +231,7 @@ python3 main.py \
 <br>
 
 - Python API 的性能通常低于 C/C++，如需极限性能请优先使用 C/C++。
-- Benchmark 数据通常只统计纯前向，不包含前后处理，完整 demo 端到端耗时会更高。
+- 前向耗时只统计模型调用。端到端耗时包含的步骤见对应模型的评测说明。
 - 使用 **NV12** 输入的模型通常更容易获得最高 BPU 吞吐。
 - 请确认板卡 CPU / BPU 已设置为高性能模式，并避免其他进程抢占资源。
 </details>

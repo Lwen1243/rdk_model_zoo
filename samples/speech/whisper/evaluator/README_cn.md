@@ -2,40 +2,23 @@
 
 [English](./README.md) | 简体中文
 
-本目录提供 Whisper sample 的 benchmark 说明和验证参考。
+## Whisper Tiny 工具链验证
 
-## 支持模型
+在转换主机上使用 `HB_ONNXRuntime` 运行量化编码器 ONNX，以浮点编码器输出为参照。校准使用了 45 条语音特征。[工具链验证记录](https://github.com/Lwen1243/RDK_x5_asr_docker/blob/649dcca75e9fbeb33b32709d3d0a1635d2c219f9/README.md#本机验证)
 
-| 模型 | 参数量 (M) | 任务 |
+| 验证项 | 验证输入 | 结果 |
 | --- | --- | --- |
-| Whisper Tiny | 39 | ASR |
+| 编码器隐藏状态的余弦相似度 | 5 条未参与校准的样本 | 均值 **0.9960**，范围 0.9946～0.9972 |
+| 量化与浮点编码器的转录一致性 | 另取 3 条合成英语语音，两种编码器使用同一 CPU 解码器 | **3/3** 条转录逐字一致 |
 
-## 测试环境
-
-- 平台：`RDK X5`
-- 运行时后端：编码器使用 `hbm_runtime`，ONNX 解码器使用 `onnxruntime` CPU。
-- 模型格式：`.bin`
-- CPU：8xA55@1.8GHz，全核 Performance 调度
-- BPU：1xBayes-e@1GHz，等效 10TOPS INT8 算力
-
-## 指标说明
-
-- **WER**：词错误率，ASR 评估的标准指标。
-- **延迟**：单次音频输入的端到端推理延迟。
-- **RTF**：实时因子，推理时间与音频时长的比值。
-
-## Benchmark 结果
-
-| 模型 | WER (%) | 延迟 (ms) | RTF |
-| --- | --- | --- | --- |
-| Whisper Tiny | 待定 | 待定 | 待定 |
+Whisper Tiny 在 RDK X5 实板上的数据集词错误率（WER）、端到端延迟和实时因子（RTF）仍待测量。
 
 ## 运行评测
 
-准备好 `model/` 中的部署文件后，在板端的本目录执行：
+准备好 Whisper Tiny 的编码器 `.bin`（`hbm_runtime`）、解码器 `.onnx`（ONNX Runtime CPU）、配套词表和 Mel 滤波器后，在 RDK X5 的本目录执行以下命令。[部署文件说明](../model/README_cn.md)
 
 ```bash
 python3 eval.py
 ```
 
-默认评测 `../test_data/test_audio.wav`，参考文本来自 `../test_data/reference.json`。传入 `--audio-dir` 和 `--ground-truth` 可评测自己的数据集。`--json-save-path` 指定逐条转录与平均 WER 的输出文件。
+默认将 `../test_data/test_audio.wav` 的识别结果与参考文本对照，把逐条转录和各条 WER 的算术平均值写入 `whisper_asr_results.json`。评测自己的数据时，用 `--audio-dir` 指定存放录音的同一目录，用 `--ground-truth` 指定以文件名为键、参考文本为值的 JSON。可通过 `--json-save-path` 更改输出路径。[参考文本格式示例](../test_data/reference.json)

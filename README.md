@@ -36,7 +36,7 @@ The repository includes BPU-ready models across multiple AI domains and provides
 - 🚀 **Quick BPU Adoption**: Provides out-of-the-box inference pipelines to help users complete BPU inference validation and performance evaluation in the shortest time.
 - 🧩 **Complete End-to-End Examples**: Covers the entire process from algorithm export and fixed-point quantization to efficient on-board execution (`.bin` / `.hbm`). Includes model loading, preprocessing, BPU inference execution, post-processing, and result visualization.
 - 📐 **Standardized Design & Documentation**: Provides unified directory structures and sample code specifications, supporting Python (`hbm_runtime`) and C/C++ interfaces for easy understanding, secondary development, and reduced integration/maintenance costs.
-- 🌐 **Full Scenario Coverage**: Covers classification, detection, segmentation, pose estimation, OCR, and multi-modal models.
+- 🌐 **Full Scenario Coverage** includes classification, detection, segmentation, pose estimation, OCR, speech recognition, and multi-modal models.
 
 ### Hardware & System Support
 
@@ -109,6 +109,7 @@ rdk_model_zoo/
 |-- docs/                  # Project guidelines and reference documentation
 |   `-- tros/              # TROS integration guides and examples
 |-- datasets/              # Sample datasets and download scripts
+|   `-- librispeech/       # LibriSpeech download and checksum instructions
 |-- skills/                # RDK Model Zoo skills (placeholder)
 |-- utils/                 # Shared C++ / Python utilities
 ```
@@ -120,7 +121,7 @@ rdk_model_zoo/
 
 1. **Check system version**: Ensure the target board is running `RDK OS >= 3.5.0`.
 2. **Connect hardware**: Ensure your RDK board is powered and network-connected. SSH or VSCode Remote SSH is recommended.
-3. **Read the model README first**: Always open the target directory `README.md` before running commands.
+3. **Choose a sample** from the model list and open its usage guide. [Model list](#model-list)
 4. **Run the Ultralytics YOLO11x detection sample**:
 
 ```bash
@@ -182,15 +183,12 @@ python3 main.py \
 | Image-Text Multimodal Matching | CLIP | `samples/vision/clip` | RDK X5 | [Details](./samples/vision/clip) |
 | Open-Vocabulary Object Detection | YOLOWorld | `samples/vision/yoloworld` | RDK X5 | [Details](./samples/vision/yoloworld) |
 | Legged Locomotion | HIMLoco (Unitree Go2) | `samples/robotics/himloco` | RDK X5 | [Details](./samples/robotics/himloco) |
+| English Speech Recognition | Wav2Vec2 Base 960h | `samples/speech/wav2vec2` | RDK X5 | [Usage guide](./samples/speech/wav2vec2/README.md) |
+| Multilingual Speech Recognition | Whisper Tiny | `samples/speech/whisper` | RDK X5 | [Usage guide](./samples/speech/whisper/README.md) |
 
 ## Speech recognition samples
 
-These examples use locally compiled models for RDK X5.
-
-| Model | Task | Sample |
-| --- | --- | --- |
-| Whisper Tiny | Multilingual speech transcription | [Usage guide](./samples/speech/whisper/README.md) |
-| Wav2Vec2 Base 960h | English speech transcription | [Usage guide](./samples/speech/wav2vec2/README.md) |
+Of the 2,620 recordings in LibriSpeech `test-clean`, **802** fit the locally compiled Wav2Vec2 Base 960h model's 4.096-second input window. On these recordings, the RDK X5 achieved a **5.49% word error rate (WER)**, with a median end-to-end latency of **8.09 s** per recording and a real-time factor (RTF) of **2.69**. [Board benchmark and per-utterance results](./samples/speech/wav2vec2/evaluator/README.md)
 
 ## Documentation & Resources
 
@@ -222,7 +220,7 @@ These examples use locally compiled models for RDK X5.
 <br>
 
 - Python API performance is lower than C/C++. For maximum performance, use C/C++.
-- Benchmark data (pure forward) excludes pre/post-processing. Models with **NV12** input usually achieve peak BPU throughput.
+- Forward latency covers the model call. Each evaluator documents which steps its end-to-end timing includes. Models with **NV12** input usually achieve peak BPU throughput.
 - Ensure CPU/BPU frequency is locked to maximum.
 - Check for other resource-heavy processes.
 </details>

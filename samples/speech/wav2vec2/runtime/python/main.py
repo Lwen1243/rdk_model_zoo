@@ -80,7 +80,7 @@ def main() -> None:
     parser.add_argument("--language",
                         type=str,
                         default="en",
-                        help="Language code for transcription (e.g., en, zh).")
+                        help="Language label. Base 960h recognizes English.")
     parser.add_argument("--blank-id",
                         type=int,
                         default=0,

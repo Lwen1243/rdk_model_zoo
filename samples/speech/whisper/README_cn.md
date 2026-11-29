@@ -2,7 +2,7 @@
 
 [English](./README.md) | 简体中文
 
-本目录给出 Whisper sample 在 Model Zoo 中的完整使用说明，包括算法概览、模型转换、运行时推理、模型文件管理和评测说明。
+本 Python 示例面向 RDK X5，使用多语言 Whisper Tiny 模型识别 WAV 文件。示例通过编译好的编码器和 CPU ONNX 解码器，按指定语言（英语或中文）输出转录文本。
 
 ## 算法介绍
 
@@ -29,11 +29,12 @@ Whisper 支持以下任务：
 ## 目录结构
 
 ```text
-conversion/       # 导出 ONNX、准备校准数据、编译 X5 模型
-evaluator/        # 转录精度评估
-model/            # 部署模型、词表和获取说明
-runtime/python/   # Python 推理入口和运行脚本
-test_data/        # 示例 WAV 与对应转录文本
+.
+|-- conversion/       # 导出 ONNX、准备校准数据、编译 X5 模型
+|-- evaluator/        # 转录精度评估
+|-- model/            # 部署模型、词表和获取说明
+|-- runtime/python/   # Python 推理入口和运行脚本
+`-- test_data/        # 示例 WAV 与对应转录文本
 ```
 
 ## 快速体验
@@ -63,12 +64,12 @@ bash run.sh
 
 ## 模型评估
 
-评测说明、性能数据和验证结果请参考 [evaluator/README_cn.md](./evaluator/README_cn.md)。
+在 X5 工具链仿真中，3 条合成英语语音使用量化和浮点编码器得到的转录逐条一致。Whisper Tiny 的实板数据集词错误率、延迟和实时因子仍待测量。[验证结果与板端评测方法](./evaluator/README_cn.md)
 
 ## 推理结果
 
-自带的 `test_data/test_audio.wav` 在 X5 工具链量化仿真中的转录为 **Please open the window.**。实板 WER、延迟和实时率尚待测量。
+自带的 `test_data/test_audio.wav` 在 X5 工具链量化仿真中的转录为 `Please open the window.`，与示例参考文本一致。[示例参考文本](./test_data/reference.json)
 
 ## License
 
-遵循 Model Zoo 顶层 License。
+本示例遵循 [Model Zoo 顶层许可证](../../../LICENSE)。

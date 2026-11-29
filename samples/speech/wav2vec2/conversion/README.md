@@ -8,16 +8,18 @@ This directory provides tools and instructions for converting Wav2Vec2 models in
 
 ```text
 .
-|-- onnx_export
-|   |-- export_wav2vec2_bpu.py
-|-- wav2vec2_base.yaml
+|-- onnx_export/
+|   |-- export_wav2vec2_bpu.py   # Export the CTC model with a fixed input length
+|   `-- requirements.txt         # Host dependencies for export
+|-- generate_calibration_data.py # Prepare float32 waveform tensors
+|-- wav2vec2_base.yaml           # X5 compilation settings
 |-- README.md
 `-- README_cn.md
 ```
 
 ## Compilation environment
 
-Compilation uses `x5-asr-compile` from the companion `RDK_x5_asr` project with OpenExplorer X5 CPU 1.2.8. See that project’s README for environment setup.
+Compile with `x5-asr-compile` and OpenExplorer X5 CPU 1.2.8. The companion repository provides the build environment. [ASR toolchain setup](https://github.com/Lwen1243/RDK_x5_asr_docker/blob/649dcca75e9fbeb33b32709d3d0a1635d2c219f9/README.md)
 
 ## Conversion Process
 

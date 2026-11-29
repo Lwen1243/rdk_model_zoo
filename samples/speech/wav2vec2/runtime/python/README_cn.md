@@ -2,18 +2,26 @@
 
 [English](./README.md) | 简体中文
 
-本示例展示如何在 BPU 上使用量化后的 Wav2Vec2 模型执行自动语音识别（ASR）任务，使用 CTC 解码。
+本示例在 RDK X5 上运行编译好的 Wav2Vec2 Base 960h 模型，通过 CTC 贪心解码将一个 WAV 文件转录为英文，并将文本保存为 UTF-8 文件。
+
+## 环境依赖
+
+实板评测使用 RDK OS 3.5.0、Python 3.10.12 和 X5 的 `hbm_runtime`。请使用板端系统 Python。读取 WAV 和重采样需要 NumPy 和 SciPy，缺少时可执行以下命令。
+
+```bash
+sudo apt install python3-numpy python3-scipy
+```
 
 ## 目录结构
 
 ```text
 .
-|-- main.py
-|-- compare_accuracy.py
-|-- wav2vec2.py
-|-- README.md
-|-- README_cn.md
-`-- run.sh
+|-- main.py              # 识别音频文件并保存文本
+|-- compare_accuracy.py  # 对比浮点与量化模型的 CTC 输出
+|-- wav2vec2.py          # 加载模型、预处理波形并执行 CTC 解码
+|-- README.md            # 英文使用说明
+|-- README_cn.md         # 中文使用说明
+`-- run.sh               # 选择部署模型并启动 main.py
 ```
 
 ## 参数说明
@@ -25,43 +33,36 @@
 | `--bpu-cores` | 用于推理的 BPU 核索引。 | `0` |
 | `--test-audio` | 测试输入音频文件路径（WAV）。 | `../../test_data/test_audio.wav` |
 | `--text-save-path` | 转录文本保存路径。 | `../../test_data/result.txt` |
-| `--language` | 转录语言代码（如 en, zh）。 | `en` |
+| `--language` | 检查点的语言标签。Base 960h 识别英语。 | `en` |
 | `--blank-id` | CTC 空白 token ID。 | `0` |
 | `--vocab-path` | CTC 词表路径。 | 模型目录内的 `vocab.json` 或随样例提供的词表 |
 
 ## 快速运行
 
-```bash
-chmod +x run.sh
-./run.sh
-```
-
-## 手动运行
-
-- 使用默认参数：
+准备好模型文件后，在板端的本目录中执行以下命令。[模型准备说明](../../model/README_cn.md)
 
 ```bash
-python3 main.py
+bash run.sh
 ```
 
-- 显式指定参数：
+也可显式指定模型、输入音频和输出文件。
 
 ```bash
 python3 main.py \
     --model-path ../../model/wav2vec2_base_960h_1x65535_x5.bin \
     --test-audio ../../test_data/test_audio.wav \
-    --language en \
-    --blank-id 0
+    --text-save-path ../../test_data/result.txt
 ```
 
-## 接口说明
+使用自带的 WAV 时，板端会将 `THE TRAIN IS COMING` 写入 `../../test_data/result.txt`。示例将输入混合为单声道，重采样至 16 kHz，每个文件处理一个窗口。实测模型对短音频补零，对超长音频只取前 65,535 个采样点（4.096 秒）。[示例参考文本](../../test_data/reference.json)
 
-- **Wav2Vec2Config**：封装模型路径、语言和 CTC 空白 token ID。
-- **Wav2Vec2**：实现音频预处理、BPU 推理和 CTC 贪心解码到文本。
+## 源码参考
+
+`Wav2Vec2Config` 保存模型和解码配置，`Wav2Vec2.predict()` 接收单声道波形并返回识别文本。[源码文档说明](../../../../../docs/source_reference/README.md)
 
 ## 板端精度损失验证
 
-`compare_accuracy.py` 通过对比浮点模型与 BPU 量化模型输出的 CTC logits，量化 INT8 量化带来的精度损失。指标包括：
+`compare_accuracy.py` 对比浮点 ONNX 模型与 X5 编译模型的 CTC logits，输出以下指标。
 
 - **余弦相似度（cosine similarity）**：工具链常用的量化损失指标，通常 `>= 0.95` 认为可接受；
 - **逐帧 argmax 一致率**：直接预测贪心 CTC 解码结果是否变化，非空白帧一致率更有参考价值；
@@ -102,6 +103,8 @@ python3 compare_accuracy.py \
 | `--cos-threshold` | 余弦相似度 PASS 阈值。 | `0.95` |
 | `--blank-id` | CTC 空白 token ID。 | `0` |
 | `--vocab-path` | CTC 词表路径。 | 模型目录内的 `vocab.json` 或随样例提供的词表 |
+| `--priority` | X5 模型调度优先级。 | `0` |
+| `--bpu-cores` | BPU 核索引。 | `0` |
 | `--report-path` | JSON 报告保存路径。 | `../../test_data/wav2vec2_accuracy_report.json` |
 
 运行结束会输出逐样本指标、多样本均值以及 `PASS/FAIL` 判定；当余弦相似度低于阈值时，建议检查校准数据是否具有代表性，或调整编译参数。

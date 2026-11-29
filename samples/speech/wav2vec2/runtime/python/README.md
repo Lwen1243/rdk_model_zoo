@@ -2,18 +2,26 @@
 
 English | [简体中文](./README_cn.md)
 
-This example demonstrates how to perform automatic speech recognition (ASR) tasks on the BPU using a quantized Wav2Vec2 model with CTC decoding.
+This example transcribes one WAV file to English text on RDK X5 and saves it to a UTF-8 file. It uses the compiled Wav2Vec2 Base 960h model and greedy CTC decoding.
+
+## Environment
+
+The board evaluation used RDK OS 3.5.0 and Python 3.10.12 with the X5 `hbm_runtime` package. Use the board's system Python. For WAV input and resampling, install NumPy and SciPy if they are missing.
+
+```bash
+sudo apt install python3-numpy python3-scipy
+```
 
 ## Directory Structure
 
 ```text
 .
-|-- main.py
-|-- compare_accuracy.py
-|-- wav2vec2.py
-|-- README.md
-|-- README_cn.md
-`-- run.sh
+|-- main.py              # Transcribe a file and save the text
+|-- compare_accuracy.py  # Compare floating-point and quantized CTC outputs
+|-- wav2vec2.py          # Load the model, prepare the waveform and decode CTC
+|-- README.md            # English usage guide
+|-- README_cn.md         # Chinese usage guide
+`-- run.sh               # Select the model and launch main.py
 ```
 
 ## Parameters
@@ -25,43 +33,36 @@ This example demonstrates how to perform automatic speech recognition (ASR) task
 | `--bpu-cores` | BPU core index used for inference. | `0` |
 | `--test-audio` | Path to the test input audio file (WAV). | `../../test_data/test_audio.wav` |
 | `--text-save-path` | Path to save the transcribed text. | `../../test_data/result.txt` |
-| `--language` | Language code for transcription (e.g., en, zh). | `en` |
+| `--language` | Checkpoint language label. Base 960h recognizes English. | `en` |
 | `--blank-id` | CTC blank token ID. | `0` |
 | `--vocab-path` | CTC vocabulary JSON. | The model directory or the bundled Base 960h vocabulary |
 
 ## Quick Start
 
-```bash
-chmod +x run.sh
-./run.sh
-```
-
-## Manual Execution
-
-- Using default parameters:
+Prepare the model files and run this command from the current directory on the board. [Model preparation](../../model/README.md)
 
 ```bash
-python3 main.py
+bash run.sh
 ```
 
-- Explicitly specifying parameters:
+To specify the model, input and output explicitly, run the following command.
 
 ```bash
 python3 main.py \
     --model-path ../../model/wav2vec2_base_960h_1x65535_x5.bin \
     --test-audio ../../test_data/test_audio.wav \
-    --language en \
-    --blank-id 0
+    --text-save-path ../../test_data/result.txt
 ```
 
-## API Description
+For the included WAV, the board writes `THE TRAIN IS COMING` to `../../test_data/result.txt`. The runner mixes channels to mono, resamples to 16 kHz and processes one window. With the benchmark model, it zero-pads shorter recordings and uses the first 65,535 samples (4.096 s) of longer recordings. [Reference transcript](../../test_data/reference.json)
 
-- **Wav2Vec2Config**: Encapsulates the model path, language, and CTC blank token ID.
-- **Wav2Vec2**: Implements audio preprocessing, BPU inference, and CTC greedy decoding to text.
+## Source reference
+
+`Wav2Vec2Config` holds the checkpoint and decoding settings. `Wav2Vec2.predict()` accepts a mono waveform and returns the decoded text. [Source reference guide](../../../../../docs/source_reference/README.md)
 
 ## Quantization Accuracy Verification
 
-`compare_accuracy.py` measures the accuracy loss introduced by INT8 quantization by comparing the CTC logits of the float model and the BPU quantized model. Reported metrics:
+`compare_accuracy.py` compares CTC logits from the floating-point ONNX model and the compiled X5 model. It reports the following metrics.
 
 - **Cosine similarity**: the standard quantization-loss metric of the toolchain; a value `>= 0.95` is usually acceptable.
 - **Per-frame argmax match rate**: directly predicts whether greedy CTC decoding changes; the non-blank match rate is the more informative number.
@@ -102,6 +103,8 @@ If the board CPU is fast enough, `--float-onnx` can also be used to compute the 
 | `--cos-threshold` | Cosine similarity threshold for the PASS verdict. | `0.95` |
 | `--blank-id` | CTC blank token ID. | `0` |
 | `--vocab-path` | CTC vocabulary JSON. | The model directory or the bundled Base 960h vocabulary |
+| `--priority` | X5 scheduling priority. | `0` |
+| `--bpu-cores` | BPU core indices. | `0` |
 | `--report-path` | JSON report path. | `../../test_data/wav2vec2_accuracy_report.json` |
 
 The run prints per-sample metrics, the average over all samples, and a `PASS/FAIL` verdict. If the cosine similarity is below the threshold, check whether the calibration data is representative or adjust the compile options.

@@ -8,17 +8,18 @@
 
 ```text
 .
-|-- onnx_export
-    |-- export_wav2vec2_bpu.py
-    |-- requirements.txt
-|-- wav2vec2_base.yaml
+|-- onnx_export/
+|   |-- export_wav2vec2_bpu.py   # 导出固定输入长度的 CTC 模型
+|   `-- requirements.txt         # 导出所需的主机依赖
+|-- generate_calibration_data.py # 生成 float32 波形张量
+|-- wav2vec2_base.yaml           # X5 编译配置
 |-- README.md
 `-- README_cn.md
 ```
 
 ## 模型编译环境
 
-编译使用配套工程 `RDK_x5_asr` 提供的 `x5-asr-compile` 和 OpenExplorer X5 CPU 1.2.8。环境准备见该工程的 `README.md`。
+编译使用 `x5-asr-compile` 和 OpenExplorer X5 CPU 1.2.8。构建环境由配套仓库提供。[ASR 工具链环境准备](https://github.com/Lwen1243/RDK_x5_asr_docker/blob/649dcca75e9fbeb33b32709d3d0a1635d2c219f9/README.md)
 
 ## 转换流程
 

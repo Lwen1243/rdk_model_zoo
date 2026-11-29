@@ -19,7 +19,7 @@
 
 ## 模型编译环境
 
-编译使用配套工程 `RDK_x5_asr` 提供的 `x5-asr-compile` 和 OpenExplorer X5 CPU 1.2.8。环境准备见该工程的 `README.md`。
+编译使用 `x5-asr-compile` 和 OpenExplorer X5 CPU 1.2.8。构建环境由配套仓库提供。[ASR 工具链环境准备](https://github.com/Lwen1243/RDK_x5_asr_docker/blob/649dcca75e9fbeb33b32709d3d0a1635d2c219f9/README.md)
 
 从 PyTorch 导出时，请在 PC 上准备 `torch`、`openai-whisper`、`onnx` 和 `onnxsim`。已有 ONNX 和校准张量时可直接执行第 3 步。
 

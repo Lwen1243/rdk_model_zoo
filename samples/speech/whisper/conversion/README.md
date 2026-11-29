@@ -19,7 +19,7 @@ This directory provides tools and instructions for converting Whisper models int
 
 ## Compilation environment
 
-Compilation uses `x5-asr-compile` from the companion `RDK_x5_asr` project with OpenExplorer X5 CPU 1.2.8. See that project’s README for environment setup.
+Compile with `x5-asr-compile` and OpenExplorer X5 CPU 1.2.8. The companion repository provides the build environment. [ASR toolchain setup](https://github.com/Lwen1243/RDK_x5_asr_docker/blob/649dcca75e9fbeb33b32709d3d0a1635d2c219f9/README.md)
 
 For PyTorch export, install `torch`, `openai-whisper`, `onnx` and `onnxsim` on the host. If the ONNX and calibration tensors are ready, start at step 3.
 

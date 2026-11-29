@@ -10,4 +10,12 @@ Follow the [conversion guide](../conversion/README.md) to export Tiny and compil
 | `whisper_decoder_tiny.onnx` | ONNX Runtime CPU decoder with a variable-length token sequence |
 | `multilingual.tiktoken` | Multilingual vocabulary for the same checkpoint |
 
-The runtime reads the sample's `mel_80_filters.txt`. An existing decoder `.bin` and its vocabulary can also be selected using the runtime arguments.
+The runtime also reads the supplied Mel filterbank. [Mel filters](./mel_80_filters.txt)
+
+## Prebuilt archive models
+
+From this directory, run the following command to fetch the archive encoder and decoder (`whisper_encoder_tiny_80x3000_nv12.bin` and `whisper_decoder_tiny_80x3000_nv12.bin`) and their language-specific vocabularies. Select the matching decoder and vocabulary with the runtime options. [Python inference guide](../runtime/python/README.md)
+
+```bash
+bash download.sh
+```

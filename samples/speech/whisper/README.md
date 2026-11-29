@@ -2,7 +2,7 @@
 
 English | [简体中文](./README_cn.md)
 
-This directory provides complete usage instructions for the Whisper sample in the Model Zoo, including algorithm overview, model conversion, runtime inference, model file management, and evaluation instructions.
+This Python sample targets RDK X5 with the multilingual Whisper Tiny model. It transcribes a WAV file in the selected language (English or Chinese) using a compiled encoder and a CPU ONNX decoder.
 
 ## Algorithm Introduction
 
@@ -29,11 +29,12 @@ Whisper supports the following tasks:
 ## Directory Structure
 
 ```text
-conversion/       # ONNX export, calibration and X5 compilation
-evaluator/        # Transcription accuracy evaluation
-model/            # Deployment artifacts, vocabulary and provisioning guide
-runtime/python/   # Python inference entry point and run script
-test_data/        # Example waveform and reference transcript
+.
+|-- conversion/       # ONNX export, calibration and X5 compilation
+|-- evaluator/        # Transcription accuracy evaluation
+|-- model/            # Deployment artifacts, vocabulary and provisioning guide
+|-- runtime/python/   # Python inference entry point and run script
+`-- test_data/        # Example waveform and reference transcript
 ```
 
 ## Quick Start
@@ -63,12 +64,12 @@ Currently, this sample maintains the Python inference path.
 
 ## Model Evaluation
 
-For evaluation instructions, performance data, and validation results, please refer to [evaluator/README.md](./evaluator/README.md).
+In X5 toolchain simulation, all three synthetic English clips produced the same transcript with the quantized and floating-point encoders. Board WER, latency and real-time factor still require a Whisper Tiny dataset run. [Validation results and board evaluation instructions](./evaluator/README.md)
 
 ## Example output
 
-The X5 toolchain’s quantized simulation transcribed `test_data/test_audio.wav` as **Please open the window.**. Board WER, latency and real-time factor are pending measurement.
+The X5 toolchain's quantized simulation transcribed `test_data/test_audio.wav` as `Please open the window.` [Reference transcript](./test_data/reference.json)
 
 ## License
 
-Follows the Model Zoo top‑level License.
+The sample follows the [Model Zoo license](../../../LICENSE).

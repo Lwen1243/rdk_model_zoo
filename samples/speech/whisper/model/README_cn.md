@@ -10,4 +10,12 @@
 | `whisper_decoder_tiny.onnx` | ONNX Runtime CPU 解码器，支持变长 token 序列 |
 | `multilingual.tiktoken` | 同一检查点的多语言词表 |
 
-运行时读取示例自带的 `mel_80_filters.txt`。已有的解码器 `.bin` 和配套词表也可通过运行参数指定。
+运行时还会读取自带的 Mel 滤波器文件。[Mel 滤波器](./mel_80_filters.txt)
+
+## 下载归档预编译模型
+
+在本目录执行以下命令，可获取归档的编码器 `whisper_encoder_tiny_80x3000_nv12.bin`、解码器 `whisper_decoder_tiny_80x3000_nv12.bin` 和分语言词表。可通过运行参数选择配套的解码器和词表。[Python 推理说明](../runtime/python/README_cn.md)
+
+```bash
+bash download.sh
+```
